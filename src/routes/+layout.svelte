@@ -2,6 +2,7 @@
   import "./layout.css";
   import { MetaTags, deepMerge } from "svelte-meta-tags";
   import SiteFooter from "#lib/components/site-footer.svelte";
+  import Snowfall from "#lib/components/snowfall.svelte";
   import { page } from "$app/state";
   import type { LayoutProps } from "./$types";
 
@@ -22,6 +23,8 @@
 </script>
 
 <MetaTags {...metaTags} />
+
+<Snowfall />
 
 <div class="flex min-h-svh flex-col">
   <main class="flex flex-1 flex-col">
