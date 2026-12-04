@@ -13,7 +13,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   if (!locals.auth) redirect(303, loginUrl(url));
 
   const userId = locals.auth.user.id;
-  const current = and(eq(purchase.userId, userId), isNull(purchase.archivedAt));
+  // wishlist trades are pretend, so they stay out of every total here
+  const owned = and(
+    eq(purchase.userId, userId),
+    isNull(purchase.archivedAt),
+    eq(purchase.wishlist, false),
+  );
 
   const [[totals], held, priceRows] = await Promise.all([
     db
@@ -22,8 +27,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         companies: countDistinct(purchase.ticker),
       })
       .from(purchase)
-      .where(current),
-    // wishlist trades are pretend, so they stay out of the holdings summary
+      .where(owned),
     db
       .select({
         ticker: purchase.ticker,
@@ -31,7 +35,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         shares: purchase.shares,
       })
       .from(purchase)
-      .where(and(current, eq(purchase.wishlist, false))),
+      .where(owned),
     db
       .select({ ticker: currentPrice.ticker, price: currentPrice.price })
       .from(currentPrice)
