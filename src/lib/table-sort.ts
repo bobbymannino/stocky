@@ -33,19 +33,36 @@ export type TableSort = { column: SortColumn; direction: SortDirection };
 /** Saved sorts by table; a table missing here is in its default order. */
 export type TableSorts = Partial<Record<TableId, TableSort>>;
 
-/** Clicking a header: ascending, then descending, then back to unsorted. */
+/** How a table is sorted until the user picks something else: newest first. */
+export const DEFAULT_SORT: TableSort = {
+  column: "boughtAt",
+  direction: "desc",
+};
+
+/**
+ * Clicking a header: ascending, then descending, then back to the default.
+ * The default's own column just toggles. Returns undefined for the default,
+ * so it's never saved.
+ */
 export function nextSort(
   current: TableSort | undefined,
   column: SortColumn,
 ): TableSort | undefined {
-  if (current?.column !== column) return { column, direction: "asc" };
-  if (current.direction === "asc") return { column, direction: "desc" };
-  return undefined;
+  const shown = current ?? DEFAULT_SORT;
+  let next: TableSort | undefined;
+  if (shown.column !== column) next = { column, direction: "asc" };
+  else if (shown.direction === "asc") next = { column, direction: "desc" };
+  else if (column === DEFAULT_SORT.column) next = { column, direction: "asc" };
+  const isDefault =
+    next?.column === DEFAULT_SORT.column &&
+    next.direction === DEFAULT_SORT.direction;
+  return isDefault ? undefined : next;
 }
 
 /**
  * Sorts `rows` by `sort` without changing the original; with no sort they keep
- * their order. Rows without a value (e.g. no current price) always go last.
+ * their order, and ties keep it too. Rows without a value (e.g. no current
+ * price) always go last.
  */
 export function sortRows<T>(
   rows: T[],

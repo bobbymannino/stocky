@@ -22,6 +22,7 @@
   import { purchaseCosts, type Purchase } from "#lib/purchases.js";
   import { deletePurchase } from "#lib/remote/purchases.remote.js";
   import {
+    DEFAULT_SORT,
     nextSort,
     sortRows,
     type SortColumn,
@@ -128,10 +129,12 @@
   // saved per user and table; a page outside the app layout just sorts locally
   const tableSorts = useTableSorts();
   let localSort = $state<TableSort>();
-  let sort = $derived(tableSorts ? tableSorts.get(id) : localSort);
+  /** The saved sort; undefined means the default. */
+  let savedSort = $derived(tableSorts ? tableSorts.get(id) : localSort);
+  let sort = $derived(savedSort ?? DEFAULT_SORT);
 
   function sortBy(column: SortColumn) {
-    const next = nextSort(sort, column);
+    const next = nextSort(savedSort, column);
     if (tableSorts) void tableSorts.set(id, next);
     else localSort = next;
   }
@@ -227,7 +230,7 @@
   title: string,
   right = false,
 )}
-  {@const active = sort?.column === column ? sort.direction : undefined}
+  {@const active = sort.column === column ? sort.direction : undefined}
   <span
     role="columnheader"
     aria-sort={active === "asc"
