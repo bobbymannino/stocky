@@ -6,7 +6,8 @@ import { LIVE_PRICE_COOLDOWN } from "#lib/live-price-cooldown.js";
 import { isClosedFor, MARKETS_CLOSED_MESSAGE } from "#lib/market-hours.js";
 import { db } from "#lib/server/db/index.js";
 import { currentPrice, priceQuote } from "#lib/server/db/schema.js";
-import { fetchPriceGbp, PriceError } from "#lib/server/live-prices.js";
+import { PriceError } from "#lib/server/live-prices.js";
+import { fetchAndRecord, type LivePrice } from "#lib/server/price-quotes.js";
 import { command, getRequestEvent } from "$app/server";
 
 const Ticker = v.pipe(
@@ -60,27 +61,6 @@ export const setCurrentPrice = command(
     }
   },
 );
-
-type LivePrice = { price: number; source: "finnhub" | "yahoo" };
-
-/** Calls the price APIs and adds the result to the shared price history. */
-async function fetchAndRecord(ticker: string): Promise<LivePrice> {
-  const live = await fetchPriceGbp(ticker);
-  // stored at the column's precision so the UI matches what's saved
-  const price = Math.round(live.price * 10_000) / 10_000;
-  await db
-    .insert(priceQuote)
-    .values({
-      ticker,
-      price: String(price),
-      quotedPrice: String(live.quotedPrice),
-      currency: live.currency,
-      source: live.source,
-    })
-    // a failure here shouldn't cost the user their price
-    .catch((e: unknown) => console.error("Couldn't record price quote", e));
-  return { price, source: live.source };
-}
 
 /** Lookups in progress per ticker, so simultaneous checks share one API call. */
 const inFlight = new Map<string, Promise<LivePrice>>();
