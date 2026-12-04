@@ -53,10 +53,42 @@ export function nextSort(
   if (shown.column !== column) next = { column, direction: "asc" };
   else if (shown.direction === "asc") next = { column, direction: "desc" };
   else if (column === DEFAULT_SORT.column) next = { column, direction: "asc" };
-  const isDefault =
-    next?.column === DEFAULT_SORT.column &&
-    next.direction === DEFAULT_SORT.direction;
-  return isDefault ? undefined : next;
+  return withoutDefault(next);
+}
+
+/** The sort to save: undefined when it's the default, which is never saved. */
+export function withoutDefault(sort: TableSort | undefined) {
+  return sort?.column === DEFAULT_SORT.column &&
+    sort.direction === DEFAULT_SORT.direction
+    ? undefined
+    : sort;
+}
+
+/** Names for each column and its two directions, for a sort picker. */
+const SORT_LABELS: Record<SortColumn, [string, string, string]> = {
+  ticker: ["Ticker", "A–Z", "Z–A"],
+  boughtAt: ["Bought", "oldest first", "newest first"],
+  currentPrice: ["Current price", "low to high", "high to low"],
+  price: ["Price", "low to high", "high to low"],
+  shares: ["Shares", "fewest first", "most first"],
+  totalIncTax: ["Total (inc. tax)", "low to high", "high to low"],
+  gain: ["Gain / loss", "low to high", "high to low"],
+  currentValue: ["Current value", "low to high", "high to low"],
+};
+
+/** Every column in both directions, with a key and a label, for a picker. */
+export const SORT_OPTIONS = SORT_COLUMNS.flatMap((column) => {
+  const [name, asc, desc] = SORT_LABELS[column];
+  return SORT_DIRECTIONS.map((direction) => ({
+    key: sortKey({ column, direction }),
+    label: `${name}: ${direction === "asc" ? asc : desc}`,
+    sort: { column, direction } satisfies TableSort,
+  }));
+});
+
+/** A sort as one string, e.g. `boughtAt:desc`, for a picker's value. */
+export function sortKey(sort: TableSort) {
+  return `${sort.column}:${sort.direction}`;
 }
 
 /**
