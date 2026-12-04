@@ -78,6 +78,13 @@
       "when": 1795440645248,
       "tag": "0010_dividends",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796396900710,
+      "tag": "0011_table_sort",
+      "breakpoints": true
     }
   ]
 }
