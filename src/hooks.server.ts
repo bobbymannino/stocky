@@ -1,4 +1,4 @@
-import type { Handle } from "@sveltejs/kit/hooks";
+import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 import { svelteKitHandler } from "better-auth/svelte-kit";
 import {
   DEFAULT_PREFERENCES,
@@ -7,7 +7,13 @@ import {
 } from "#lib/preferences.js";
 import { auth } from "#lib/server/auth.js";
 import { loadPreferences } from "#lib/server/preferences.js";
+import { startPriceChecks } from "#lib/server/price-check.js";
 import { building } from "$app/env";
+
+// records every company's price hourly; not while building or prerendering
+export const init: ServerInit = () => {
+  if (!building) startPriceChecks();
+};
 
 export const handle: Handle = async ({ event, resolve }) => {
   const session = await auth.api.getSession({ headers: event.request.headers });
