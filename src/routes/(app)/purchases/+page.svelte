@@ -13,7 +13,12 @@
 
 <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4">
   <h1 class="text-2xl font-semibold">Purchases</h1>
-  <PurchasesTable purchases={data.purchases} colors={data.colors} {prices} />
+  <PurchasesTable
+    id="purchases"
+    purchases={data.purchases}
+    colors={data.colors}
+    {prices}
+  />
 
   {#if data.wishlist.length > 0}
     <section aria-labelledby="wishlist-heading" class="flex flex-col gap-4">
@@ -24,6 +29,7 @@
         </p>
       </div>
       <PurchasesTable
+        id="purchases-wishlist"
         purchases={data.wishlist}
         colors={data.colors}
         {prices}

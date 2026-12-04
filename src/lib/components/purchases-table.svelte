@@ -1,4 +1,7 @@
 <script lang="ts">
+  import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
+  import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
+  import ArrowUpDownIcon from "@lucide/svelte/icons/arrow-up-down";
   import LoaderCircleIcon from "@lucide/svelte/icons/loader-circle";
   import PencilIcon from "@lucide/svelte/icons/pencil";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
@@ -18,11 +21,20 @@
   import { useNow } from "#lib/now.svelte.js";
   import { purchaseCosts, type Purchase } from "#lib/purchases.js";
   import { deletePurchase } from "#lib/remote/purchases.remote.js";
+  import {
+    nextSort,
+    sortRows,
+    type SortColumn,
+    type TableId,
+    type TableSort,
+  } from "#lib/table-sort.js";
+  import { useTableSorts } from "#lib/table-sorts.svelte.js";
   import { cn, formatPercent } from "#lib/utils.js";
   import { refreshAll } from "$app/navigation";
   import { page } from "$app/state";
 
   let {
+    id,
     purchases,
     colors,
     prices,
@@ -31,6 +43,8 @@
     wishlist = false,
     delay = 0,
   }: {
+    /** Which table this is, so its sort is remembered apart from the others. */
+    id: TableId;
     purchases: Purchase[];
     colors: CompanyColors;
     prices: CurrentPrices;
@@ -68,6 +82,7 @@
         id: p.id,
         ticker: p.ticker,
         companyName: p.companyName,
+        boughtAt: p.boughtAt,
         boughtOn: date.format(new Date(p.boughtAt)),
       }),
     ),
@@ -110,8 +125,50 @@
     tickers.some((t) => t.ticker === tickerFilter) ? tickerFilter : ALL,
   );
 
+  // saved per user and table; a page outside the app layout just sorts locally
+  const tableSorts = useTableSorts();
+  let localSort = $state<TableSort>();
+  let sort = $derived(tableSorts ? tableSorts.get(id) : localSort);
+
+  function sortBy(column: SortColumn) {
+    const next = nextSort(sort, column);
+    if (tableSorts) void tableSorts.set(id, next);
+    else localSort = next;
+  }
+
+  /** What a row is sorted by in each column; undefined sorts last. */
+  function sortValue(row: Row, column: SortColumn) {
+    switch (column) {
+      case "ticker":
+        return row.ticker;
+      // YYYY-MM-DD, so it sorts as text
+      case "boughtAt":
+        return row.boughtAt;
+      case "currentPrice":
+        return prices.get(row.ticker);
+      case "price":
+        return row.price;
+      case "shares":
+        return row.shares;
+      case "totalIncTax":
+        return row.totalIncTax;
+      case "gain": {
+        const value = currentValue(row);
+        return value === undefined ? undefined : value - row.totalIncTax;
+      }
+      case "currentValue":
+        return currentValue(row);
+    }
+  }
+
   let visibleRows = $derived(
-    activeTicker === ALL ? rows : rows.filter((r) => r.ticker === activeTicker),
+    sortRows(
+      activeTicker === ALL
+        ? rows
+        : rows.filter((r) => r.ticker === activeTicker),
+      sort,
+      sortValue,
+    ),
   );
 
   let pendingDelete = $state<Row>();
@@ -162,6 +219,47 @@
       {t}
     </span>
   {/if}
+{/snippet}
+
+{#snippet sortHeader(
+  column: SortColumn,
+  label: string,
+  title: string,
+  right = false,
+)}
+  {@const active = sort?.column === column ? sort.direction : undefined}
+  <span
+    role="columnheader"
+    aria-sort={active === "asc"
+      ? "ascending"
+      : active === "desc"
+        ? "descending"
+        : "none"}
+    class={cn(right && "text-right")}
+  >
+    <button
+      type="button"
+      {title}
+      onclick={() => sortBy(column)}
+      class={cn(
+        "group inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        right && "flex-row-reverse",
+        active && "text-foreground",
+      )}
+    >
+      {label}
+      {#if active === "asc"}
+        <ArrowUpIcon class="size-3.5" aria-hidden="true" />
+      {:else if active === "desc"}
+        <ArrowDownIcon class="size-3.5" aria-hidden="true" />
+      {:else}
+        <ArrowUpDownIcon
+          class="size-3.5 opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-60"
+          aria-hidden="true"
+        />
+      {/if}
+    </button>
+  </span>
 {/snippet}
 
 {#snippet valueText(row: Row)}
@@ -364,41 +462,48 @@
           role="row"
           class="col-span-full grid grid-cols-subgrid border-l-4 border-transparent px-4 pb-1 text-left font-medium text-muted-foreground *:pr-4 *:last:pr-0"
         >
-          <span role="columnheader" title="Stock ticker symbol">Ticker</span>
-          <span role="columnheader" title="Date the shares were bought"
-            >Bought</span
-          >
-          <span
-            role="columnheader"
-            class="text-right"
-            title="Latest price per share">Current price</span
-          >
-          <span
-            role="columnheader"
-            class="text-right"
-            title="Price per share when bought">Price</span
-          >
-          <span
-            role="columnheader"
-            class="text-right"
-            title="Number of shares bought">Shares</span
-          >
-          <span
-            role="columnheader"
-            class="text-right"
-            title="Total cost including tax">Total (inc. tax)</span
-          >
-          <span
-            role="columnheader"
-            class="text-right"
-            title="Current value minus total cost including tax"
-            >Gain / loss</span
-          >
-          <span
-            role="columnheader"
-            class="text-right"
-            title="Latest price × shares">Current value</span
-          >
+          {@render sortHeader("ticker", "Ticker", "Stock ticker symbol")}
+          {@render sortHeader(
+            "boughtAt",
+            "Bought",
+            "Date the shares were bought",
+          )}
+          {@render sortHeader(
+            "currentPrice",
+            "Current price",
+            "Latest price per share",
+            true,
+          )}
+          {@render sortHeader(
+            "price",
+            "Price",
+            "Price per share when bought",
+            true,
+          )}
+          {@render sortHeader(
+            "shares",
+            "Shares",
+            "Number of shares bought",
+            true,
+          )}
+          {@render sortHeader(
+            "totalIncTax",
+            "Total (inc. tax)",
+            "Total cost including tax",
+            true,
+          )}
+          {@render sortHeader(
+            "gain",
+            "Gain / loss",
+            "Current value minus total cost including tax",
+            true,
+          )}
+          {@render sortHeader(
+            "currentValue",
+            "Current value",
+            "Latest price × shares",
+            true,
+          )}
           <span role="columnheader" title="Actions"
             ><span class="sr-only">Actions</span></span
           >

@@ -44,7 +44,12 @@
 
   <section aria-labelledby="purchases-heading" class="flex flex-col gap-4">
     <h2 id="purchases-heading" class="text-lg font-semibold">Your purchases</h2>
-    <PurchasesTable purchases={data.purchases} colors={data.colors} {prices} />
+    <PurchasesTable
+      id="home-purchases"
+      purchases={data.purchases}
+      colors={data.colors}
+      {prices}
+    />
   </section>
 
   <section aria-labelledby="wishlist-heading" class="flex flex-col gap-4">
@@ -61,6 +66,7 @@
       </Button>
     </div>
     <PurchasesTable
+      id="home-wishlist"
       purchases={data.wishlist}
       colors={data.colors}
       {prices}

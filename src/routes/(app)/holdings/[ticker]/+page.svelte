@@ -414,6 +414,7 @@
       </p>
     {:else}
       <PurchasesTable
+        id="holding-purchases"
         purchases={data.purchases}
         colors={data.colors}
         {prices}
@@ -435,6 +436,7 @@
         </p>
       </div>
       <PurchasesTable
+        id="holding-wishlist"
         purchases={data.wishlist}
         colors={data.colors}
         {prices}
