@@ -17,6 +17,7 @@ import {
   DARK_THEMES,
   LIGHT_THEMES,
 } from "../../preferences";
+import { SORT_COLUMNS, SORT_DIRECTIONS, TABLE_IDS } from "../../table-sort";
 import { user } from "./auth.schema";
 
 export const task = pgTable("task", {
@@ -189,5 +190,27 @@ export const userPreference = pgTable("user_preference", {
     .defaultNow()
     .notNull(),
 });
+
+/**
+ * How each user has sorted each table, so it follows them across devices.
+ * No row means the table's default order.
+ */
+export const tableSort = pgTable(
+  "table_sort",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** See `TABLE_IDS` in `#lib/table-sort`. */
+    tableId: text("table_id", { enum: TABLE_IDS }).notNull(),
+    /** See `SORT_COLUMNS` in `#lib/table-sort`. */
+    column: text("column", { enum: SORT_COLUMNS }).notNull(),
+    direction: text("direction", { enum: SORT_DIRECTIONS }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.tableId] })],
+);
 
 export * from "./auth.schema";
