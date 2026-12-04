@@ -24,7 +24,10 @@
   import {
     DEFAULT_SORT,
     nextSort,
+    SORT_OPTIONS,
+    sortKey,
     sortRows,
+    withoutDefault,
     type SortColumn,
     type TableId,
     type TableSort,
@@ -133,10 +136,24 @@
   let savedSort = $derived(tableSorts ? tableSorts.get(id) : localSort);
   let sort = $derived(savedSort ?? DEFAULT_SORT);
 
-  function sortBy(column: SortColumn) {
-    const next = nextSort(savedSort, column);
+  function saveSort(next: TableSort | undefined) {
     if (tableSorts) void tableSorts.set(id, next);
     else localSort = next;
+  }
+
+  /** A column header was clicked. */
+  function sortBy(column: SortColumn) {
+    saveSort(nextSort(savedSort, column));
+  }
+
+  let sortLabel = $derived(
+    SORT_OPTIONS.find((o) => o.key === sortKey(sort))?.label,
+  );
+
+  /** A sort was picked from the mobile dropdown, by its `sortKey`. */
+  function pickSort(key: string) {
+    const option = SORT_OPTIONS.find((o) => o.key === key);
+    if (option) saveSort(withoutDefault(option.sort));
   }
 
   /** What a row is sorted by in each column; undefined sorts last. */
@@ -371,37 +388,63 @@
     {wishlist ? "No wishlist trades yet." : "No purchases yet."}
   </p>
 {:else}
-  {#if filterable}
-    <div class="mb-4 flex items-center gap-2">
-      <Select.Root type="single" bind:value={tickerFilter}>
-        <Select.Trigger class="w-full sm:w-56" aria-label="Filter by ticker">
-          {activeTicker === ALL ? "All tickers" : activeTicker}
-        </Select.Trigger>
-        <Select.Content>
-          <Select.Item value={ALL} label="All tickers">All tickers</Select.Item>
-          {#each tickers as t (t.ticker)}
-            <Select.Item value={t.ticker} label={t.ticker}>
-              <CompanySwatch color={colors[t.ticker]} />
-              <span class="font-mono">{t.ticker}</span>
-              <span class="truncate text-muted-foreground">{t.companyName}</span
-              >
-            </Select.Item>
-          {/each}
-        </Select.Content>
-      </Select.Root>
-      {#if activeTicker !== ALL}
-        <span transition:fade={{ duration: 120 }}>
-          <Button
-            variant="ghost"
-            size="sm"
-            onclick={() => (tickerFilter = ALL)}
-          >
-            Clear
-          </Button>
-        </span>
-      {/if}
-    </div>
-  {/if}
+  <!-- the sort picker stands in for the column headers, which only show from md -->
+  <div
+    class={cn(
+      "mb-4 flex flex-col gap-2 sm:flex-row sm:items-center",
+      !filterable && "md:hidden",
+    )}
+  >
+    {#if filterable}
+      <div class="flex items-center gap-2">
+        <Select.Root type="single" bind:value={tickerFilter}>
+          <Select.Trigger class="w-full sm:w-56" aria-label="Filter by ticker">
+            {activeTicker === ALL ? "All tickers" : activeTicker}
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value={ALL} label="All tickers"
+              >All tickers</Select.Item
+            >
+            {#each tickers as t (t.ticker)}
+              <Select.Item value={t.ticker} label={t.ticker}>
+                <CompanySwatch color={colors[t.ticker]} />
+                <span class="font-mono">{t.ticker}</span>
+                <span class="truncate text-muted-foreground"
+                  >{t.companyName}</span
+                >
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+        {#if activeTicker !== ALL}
+          <span transition:fade={{ duration: 120 }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onclick={() => (tickerFilter = ALL)}
+            >
+              Clear
+            </Button>
+          </span>
+        {/if}
+      </div>
+    {/if}
+    <Select.Root type="single" bind:value={() => sortKey(sort), pickSort}>
+      <Select.Trigger
+        class="w-full sm:w-56 md:hidden"
+        aria-label="Sort by {sortLabel}"
+      >
+        {sortLabel}
+      </Select.Trigger>
+      <Select.Content>
+        {#each SORT_OPTIONS as option (option.key)}
+          <Select.Item value={option.key} label={option.label}>
+            {option.label}
+          </Select.Item>
+        {/each}
+      </Select.Content>
+    </Select.Root>
+  </div>
 
   <!-- Mobile: stacked cards -->
   <ul class="flex flex-col gap-3 md:hidden">
