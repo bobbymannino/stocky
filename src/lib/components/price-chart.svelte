@@ -11,6 +11,7 @@
     buys,
     color,
     label,
+    domain,
   }: {
     /** Live prices over time, oldest first, in GBP. */
     history: Point[];
@@ -20,6 +21,8 @@
     color: string;
     /** Accessible name for the chart. */
     label: string;
+    /** The time span to plot, [start, end] in ms; fitted to the points if unset. */
+    domain?: readonly [number, number];
   } = $props();
 
   const money = useMoney();
@@ -35,6 +38,7 @@
   // --- scales -----------------------------------------------------------------
 
   let tDomain = $derived.by(() => {
+    if (domain) return domain;
     const ts = [...history, ...buys].map((p) => p.t);
     let lo = Math.min(...ts);
     let hi = Math.max(...ts);

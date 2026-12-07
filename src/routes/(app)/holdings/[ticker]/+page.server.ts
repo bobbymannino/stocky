@@ -1,6 +1,7 @@
 import { error, redirect } from "@sveltejs/kit";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNull } from "drizzle-orm";
 import { definePageMetaTags } from "svelte-meta-tags";
+import { LONGEST_RANGE_MS } from "#lib/chart-range.js";
 import type { CompanyColors } from "#lib/company-colors.js";
 import type { SavedPrices } from "#lib/current-prices.svelte.js";
 import { ensureCompanyColors } from "#lib/server/company-colors.js";
@@ -13,8 +14,11 @@ import { splitWishlist } from "#lib/server/portfolio.js";
 import { parseTicker } from "#lib/ticker.js";
 import type { PageServerLoad } from "./$types";
 
-/** Enough points for a detailed line without sending an unbounded history. */
-const MAX_QUOTES = 2000;
+/**
+ * A year of hourly weekday checks is about 6,000 quotes; this leaves room for
+ * live fetches on top without sending an unbounded history.
+ */
+const MAX_QUOTES = 10_000;
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
   if (!locals.auth) redirect(303, loginUrl(url));
@@ -39,11 +43,20 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
   const { purchases, wishlist } = splitWishlist(all);
 
   const [quotes, saved, colors] = await Promise.all([
-    // the shared history from every user's live fetches; newest kept if capped
+    // the shared history from every user's live fetches, as far back as the
+    // chart's longest range (plus a day, for time zones); newest kept if capped
     db
       .select({ price: priceQuote.price, fetchedAt: priceQuote.fetchedAt })
       .from(priceQuote)
-      .where(eq(priceQuote.ticker, ticker))
+      .where(
+        and(
+          eq(priceQuote.ticker, ticker),
+          gte(
+            priceQuote.fetchedAt,
+            new Date(Date.now() - LONGEST_RANGE_MS - 24 * 60 * 60 * 1000),
+          ),
+        ),
+      )
       .orderBy(desc(priceQuote.fetchedAt))
       .limit(MAX_QUOTES),
     db

@@ -4,6 +4,16 @@
   import LoaderCircleIcon from "@lucide/svelte/icons/loader-circle";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
   import { onMount } from "svelte";
+  import {
+    CHART_RANGE_LABELS,
+    CHART_RANGE_NAMES,
+    CHART_RANGES,
+    chartRangeStart,
+    DEFAULT_CHART_RANGE,
+    parseChartRange,
+    thin,
+    type ChartRange,
+  } from "#lib/chart-range.js";
   import { companyColorVar } from "#lib/company-colors.js";
   import CompanySwatch from "#lib/components/company-swatch.svelte";
   import NumberRoll from "#lib/components/number-roll.svelte";
@@ -19,7 +29,8 @@
   import { purchaseCosts } from "#lib/purchases.js";
   import { trading212Url } from "#lib/trading212.js";
   import { cn, formatPercent, formatUpdatedAt } from "#lib/utils.js";
-  import { refreshAll } from "$app/navigation";
+  import { goto, refreshAll } from "$app/navigation";
+  import { page } from "$app/state";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -82,6 +93,51 @@
       return { t, price: c.price, shares: c.shares };
     }),
   );
+
+  // --- chart range ---------------------------------------------------------------
+
+  /** Kept in the URL (`?range=week`) so a reload or shared link keeps it. */
+  let range = $state<ChartRange>(
+    parseChartRange(page.url.searchParams.get("range")),
+  );
+
+  function setRange(next: ChartRange) {
+    range = next;
+    const url = new URL(page.url.href);
+    if (next === DEFAULT_CHART_RANGE) url.searchParams.delete("range");
+    else url.searchParams.set("range", next);
+    chartNow = Date.now();
+    void goto(url, { shallow: true, replace: true });
+  }
+
+  /**
+   * The chart's right edge: set on mount and on each range change rather than
+   * ticking, so the chart doesn't redraw every second. Undefined until mounted,
+   * as "today" starts at midnight in the viewer's time zone.
+   */
+  let chartNow = $state<number>();
+  onMount(() => {
+    chartNow = Date.now();
+  });
+  // a fresh fetch can land after `chartNow`; keep the newest point in view
+  let rangeEnd = $derived(
+    chartNow === undefined
+      ? undefined
+      : Math.max(chartNow, data.history.at(-1)?.t ?? 0),
+  );
+  let rangeStart = $derived(
+    rangeEnd === undefined ? undefined : chartRangeStart(range, rangeEnd),
+  );
+  let rangeHistory = $derived(
+    rangeStart === undefined
+      ? data.history
+      : data.history.filter((p) => p.t >= rangeStart),
+  );
+  let rangeBuys = $derived(
+    rangeStart === undefined ? buys : buys.filter((b) => b.t >= rangeStart),
+  );
+  /** Enough points for a detailed line; a year of hourly quotes is far more. */
+  let chartHistory = $derived(thin(rangeHistory, 800));
 
   async function useCurrent() {
     await prices.fetchLive(data.ticker);
@@ -235,24 +291,57 @@
         Live prices in GBP, recorded when anyone uses “Use current” for
         {data.ticker}, with the price you paid for each purchase.
       </Card.Description>
+      <Card.Action>
+        <div
+          role="group"
+          aria-label="Time range"
+          class="flex rounded-md border bg-muted p-0.5"
+        >
+          {#each CHART_RANGES as r (r)}
+            <button
+              type="button"
+              aria-pressed={range === r}
+              aria-label="Show {CHART_RANGE_NAMES[r]}"
+              onclick={() => setRange(r)}
+              class={cn(
+                "rounded-sm px-2 py-1 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                range === r && "bg-background text-foreground shadow-xs",
+              )}
+            >
+              {CHART_RANGE_LABELS[r]}
+            </button>
+          {/each}
+        </div>
+      </Card.Action>
     </Card.Header>
     <Card.Content class="flex flex-col gap-4">
       {#if data.history.length === 0}
         <p class="text-sm text-muted-foreground">
           No live prices recorded yet. Use “Use current” to add the first one.
         </p>
+      {:else if rangeHistory.length === 0}
+        <p class="text-sm text-muted-foreground">
+          No live prices recorded in {CHART_RANGE_NAMES[range]}.
+        </p>
       {/if}
-      <!-- a company nobody has fetched or bought has nothing to plot -->
-      {#if data.history.length > 0 || buys.length > 0}
-        <PriceChart
-          history={data.history}
-          {buys}
-          {color}
-          label="{data.ticker} price over time, with your purchases"
-        />
+      <!-- nothing in range has nothing to plot; keyed so each range draws in -->
+      {#if rangeHistory.length > 0 || rangeBuys.length > 0}
+        {#key range}
+          <PriceChart
+            history={chartHistory}
+            buys={rangeBuys}
+            {color}
+            domain={rangeStart === undefined || rangeEnd === undefined
+              ? undefined
+              : [rangeStart, rangeEnd]}
+            label="{data.ticker} price over {CHART_RANGE_NAMES[
+              range
+            ]}, with your purchases"
+          />
+        {/key}
       {/if}
 
-      {#if data.history.length > 0}
+      {#if rangeHistory.length > 0}
         <details class="text-sm">
           <summary class="cursor-pointer text-muted-foreground">
             Show prices as a table
@@ -274,7 +363,7 @@
                 </tr>
               </thead>
               <tbody>
-                {#each data.history.toReversed() as h, i (i)}
+                {#each rangeHistory.toReversed() as h, i (i)}
                   <tr class="border-t">
                     <td class="py-1 tabular-nums">{historyDate.format(h.t)}</td>
                     <td class="py-1 text-right tabular-nums">
