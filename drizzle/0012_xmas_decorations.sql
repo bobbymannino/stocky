@@ -1,0 +1,1 @@
+ALTER TABLE "user_preference" ADD COLUMN "xmas_decorations" text DEFAULT 'december' NOT NULL;
