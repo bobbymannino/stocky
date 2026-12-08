@@ -226,6 +226,38 @@
   --light-ctp-crust: #c4c8da;
 }
 
+/* Christmas Light: snowy cream with fir green, Christmas red, holly and gold.
+   Primary (mauve) is fir green so buttons don't read as losses; greys are
+   blended from the pine text and snow background. */
+:root[data-light-theme="christmas-light"] {
+  --light-ctp-rosewater: #b5524a;
+  --light-ctp-flamingo: #cf4f45;
+  --light-ctp-pink: #c2457a;
+  --light-ctp-mauve: #0f6b5c;
+  --light-ctp-red: #c41e3a;
+  --light-ctp-maroon: #8f1d2c;
+  --light-ctp-peach: #c45a12;
+  --light-ctp-yellow: #a87500;
+  --light-ctp-green: #2f7d1f;
+  --light-ctp-teal: #12807a;
+  --light-ctp-sky: #1f86ad;
+  --light-ctp-sapphire: #1d6f99;
+  --light-ctp-blue: #2a5aa8;
+  --light-ctp-lavender: #5b63b8;
+  --light-ctp-text: #23332c;
+  --light-ctp-subtext1: #3d4b44;
+  --light-ctp-subtext0: #535e57;
+  --light-ctp-overlay2: #6c766f;
+  --light-ctp-overlay1: #828982;
+  --light-ctp-overlay0: #989d96;
+  --light-ctp-surface2: #b2b4ad;
+  --light-ctp-surface1: #c7c8c1;
+  --light-ctp-surface0: #dddcd5;
+  --light-ctp-base: #fbf7f0;
+  --light-ctp-mantle: #f3ede3;
+  --light-ctp-crust: #eae2d5;
+}
+
 /* ---------- Dark ---------- */
 
 /* Catppuccin Mocha (official palette) — the default dark theme */
@@ -587,4 +619,36 @@
   --dark-ctp-base: #1a1b26;
   --dark-ctp-mantle: #16161e;
   --dark-ctp-crust: #0f1016;
+}
+
+/* Christmas Dark: deep evergreen night with snow-white text, Christmas red,
+   holly green and gold. Primary (mauve) is a frosted fir green; greys are
+   blended from the snow text and evergreen background. */
+:root[data-dark-theme="christmas-dark"] {
+  --dark-ctp-rosewater: #f7d9cf;
+  --dark-ctp-flamingo: #f4a7a0;
+  --dark-ctp-pink: #f38fb4;
+  --dark-ctp-mauve: #5cc79a;
+  --dark-ctp-red: #ff6b7a;
+  --dark-ctp-maroon: #e04a5f;
+  --dark-ctp-peach: #f5a25d;
+  --dark-ctp-yellow: #f2c94c;
+  --dark-ctp-green: #8bd46a;
+  --dark-ctp-teal: #72d1c6;
+  --dark-ctp-sky: #8fd5ee;
+  --dark-ctp-sapphire: #6cbde6;
+  --dark-ctp-blue: #8ab0f5;
+  --dark-ctp-lavender: #b6baf5;
+  --dark-ctp-text: #efe8dc;
+  --dark-ctp-subtext1: #d5d0c5;
+  --dark-ctp-subtext0: #bfbcb2;
+  --dark-ctp-overlay2: #a4a49b;
+  --dark-ctp-overlay1: #8e9088;
+  --dark-ctp-overlay0: #787d74;
+  --dark-ctp-surface2: #5e655d;
+  --dark-ctp-surface1: #48514a;
+  --dark-ctp-surface0: #323d37;
+  --dark-ctp-base: #13211c;
+  --dark-ctp-mantle: #0f1b17;
+  --dark-ctp-crust: #0a1310;
 }

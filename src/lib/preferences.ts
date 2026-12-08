@@ -32,6 +32,7 @@ export const LIGHT_THEMES = [
   "rose-pine-dawn",
   "solarized-light",
   "tokyo-night-day",
+  "christmas-light",
 ] as const;
 export type LightTheme = (typeof LIGHT_THEMES)[number];
 export const DARK_THEMES = [
@@ -47,6 +48,7 @@ export const DARK_THEMES = [
   "rose-pine",
   "solarized-dark",
   "tokyo-night",
+  "christmas-dark",
 ] as const;
 export type DarkTheme = (typeof DARK_THEMES)[number];
 
@@ -58,6 +60,7 @@ export const THEME_LABELS: Record<LightTheme | DarkTheme, string> = {
   "rose-pine-dawn": "Rosé Pine Dawn",
   "solarized-light": "Solarized Light",
   "tokyo-night-day": "Tokyo Night Day",
+  "christmas-light": "Christmas Light",
   mocha: "Catppuccin Mocha",
   macchiato: "Catppuccin Macchiato",
   frappe: "Catppuccin Frappé",
@@ -70,6 +73,7 @@ export const THEME_LABELS: Record<LightTheme | DarkTheme, string> = {
   "rose-pine": "Rosé Pine",
   "solarized-dark": "Solarized Dark",
   "tokyo-night": "Tokyo Night",
+  "christmas-dark": "Christmas Dark",
 };
 
 export type ThemePreferences = {
