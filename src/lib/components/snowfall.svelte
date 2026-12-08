@@ -3,9 +3,10 @@
   import { prefersReducedMotion } from "svelte/motion";
 
   /**
-   * Light, decorative snowfall shown only in December. Purely visual: it sits
-   * above the page but ignores the pointer and is hidden from screen readers.
-   * Skipped entirely for people who prefer reduced motion.
+   * Light, decorative snowfall; the root layout shows it in December unless
+   * the user has turned decorations off. Purely visual: it sits above the page
+   * but ignores the pointer and is hidden from screen readers. Skipped entirely
+   * for people who prefer reduced motion.
    */
 
   const FLAKE_COUNT = 40;
@@ -22,13 +23,11 @@
   const random = (min: number, max: number) =>
     min + Math.random() * (max - min);
 
-  // decided on mount, in the visitor's own timezone, so the server render and
-  // the first client render agree (both show nothing)
+  // random, so made on mount: the server render and the first client render
+  // then agree (both show nothing)
   let flakes = $state<Flake[]>([]);
 
   onMount(() => {
-    if (new Date().getMonth() !== 11) return;
-
     flakes = Array.from({ length: FLAKE_COUNT }, () => {
       const duration = random(10, 20);
       return {

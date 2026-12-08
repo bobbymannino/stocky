@@ -16,6 +16,7 @@ import {
   CURRENCY_MODES,
   DARK_THEMES,
   LIGHT_THEMES,
+  XMAS_DECORATIONS,
 } from "../../preferences";
 import { SORT_COLUMNS, SORT_DIRECTIONS, TABLE_IDS } from "../../table-sort";
 import { user } from "./auth.schema";
@@ -186,6 +187,10 @@ export const userPreference = pgTable("user_preference", {
   darkTheme: text("dark_theme", { enum: DARK_THEMES })
     .notNull()
     .default("mocha"),
+  /** When to show snow and tinsel; see `XMAS_DECORATIONS`. */
+  xmasDecorations: text("xmas_decorations", { enum: XMAS_DECORATIONS })
+    .notNull()
+    .default("december"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

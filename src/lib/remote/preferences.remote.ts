@@ -5,6 +5,7 @@ import {
   CURRENCY_MODES,
   DARK_THEMES,
   LIGHT_THEMES,
+  XMAS_DECORATIONS,
 } from "#lib/preferences.js";
 import { db } from "#lib/server/db/index.js";
 import { userPreference } from "#lib/server/db/schema.js";
@@ -26,6 +27,12 @@ export const setThemePreferences = command(
     }),
   ),
   async (theme) => savePreferences(theme),
+);
+
+/** Saves when the user wants the festive snow and tinsel shown. */
+export const setXmasDecorations = command(
+  v.picklist(XMAS_DECORATIONS),
+  async (xmasDecorations) => savePreferences({ xmasDecorations }),
 );
 
 /** Upserts the signed-in user's preference row with `changes`. */

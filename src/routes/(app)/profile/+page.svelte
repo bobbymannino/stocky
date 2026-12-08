@@ -22,12 +22,16 @@
     DARK_THEMES,
     LIGHT_THEMES,
     THEME_LABELS,
+    XMAS_DECORATION_LABELS,
+    XMAS_DECORATIONS,
     type CurrencyMode,
     type ThemePreferences,
+    type XmasDecorations,
   } from "#lib/preferences.js";
   import {
     setCurrencyMode,
     setThemePreferences,
+    setXmasDecorations,
   } from "#lib/remote/preferences.remote.js";
   import { cn, formatMoney, formatPercent } from "#lib/utils.js";
   import { refreshAll } from "$app/navigation";
@@ -88,6 +92,30 @@
       themeError = "Couldn't save your theme. Please try again.";
     } finally {
       themeSaving = false;
+    }
+  }
+
+  // svelte-ignore state_referenced_locally
+  let xmasDecorations = $state<XmasDecorations>(
+    data.preferences.xmasDecorations,
+  );
+  let xmasSaving = $state(false);
+  let xmasError = $state<string>();
+
+  async function changeXmasDecorations(value: string) {
+    const previous = xmasDecorations;
+    xmasDecorations = value as XmasDecorations;
+    xmasSaving = true;
+    xmasError = undefined;
+    try {
+      await setXmasDecorations(xmasDecorations);
+      // reloads the layout's preferences, which turn the snow and tinsel on or off
+      await refreshAll();
+    } catch {
+      xmasDecorations = previous;
+      xmasError = "Couldn't save your preference. Please try again.";
+    } finally {
+      xmasSaving = false;
     }
   }
 
@@ -430,6 +458,48 @@
               : theme.appearance === "system"
                 ? "Follows your device, using the light or dark theme to match."
                 : `Always ${theme.appearance}, using the ${theme.appearance} theme.`)}
+        </p>
+
+        <Separator class="my-2" />
+
+        <Label for="xmas-decorations">Christmas decorations</Label>
+        <Select.Root
+          type="single"
+          value={xmasDecorations}
+          onValueChange={changeXmasDecorations}
+          disabled={xmasSaving}
+        >
+          <Select.Trigger
+            id="xmas-decorations"
+            class="w-full sm:w-72"
+            aria-describedby="xmas-decorations-note"
+          >
+            {XMAS_DECORATION_LABELS[xmasDecorations]}
+          </Select.Trigger>
+          <Select.Content>
+            {#each XMAS_DECORATIONS as option (option)}
+              <Select.Item
+                value={option}
+                label={XMAS_DECORATION_LABELS[option]}
+              >
+                {XMAS_DECORATION_LABELS[option]}
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+        <p
+          id="xmas-decorations-note"
+          class={xmasError
+            ? "text-xs text-destructive"
+            : "text-xs text-muted-foreground"}
+          aria-live="polite"
+        >
+          {xmasError ??
+            (xmasSaving
+              ? "Saving…"
+              : xmasDecorations === "december"
+                ? "Snow and tinsel across the screen throughout December."
+                : "No snow or tinsel, even in December.")}
         </p>
       </Card.Content>
     </Card.Root>

@@ -11,6 +11,7 @@ export async function loadPreferences(userId: string): Promise<Preferences> {
       appearance: userPreference.appearance,
       lightTheme: userPreference.lightTheme,
       darkTheme: userPreference.darkTheme,
+      xmasDecorations: userPreference.xmasDecorations,
     })
     .from(userPreference)
     .where(eq(userPreference.userId, userId));

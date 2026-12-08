@@ -1,26 +1,12 @@
-<script lang="ts">
-  import { onMount } from "svelte";
-
-  /**
-   * Strands of tinsel along the top and bottom of the screen, shown only in
-   * December like the snowfall. Purely visual: it ignores the pointer and is
-   * hidden from screen readers. Coloured from the theme's red, gold and green,
-   * and its shimmer is still for people who prefer reduced motion.
-   */
-
-  // decided on mount, in the visitor's own timezone, so the server render and
-  // the first client render agree (both show nothing)
-  let show = $state(false);
-
-  onMount(() => {
-    show = new Date().getMonth() === 11;
-  });
-</script>
-
-{#if show}
-  <div aria-hidden="true" class="tinsel top"></div>
-  <div aria-hidden="true" class="tinsel bottom"></div>
-{/if}
+<!--
+  Strands of tinsel along the top and bottom of the screen; the root layout
+  shows them in December unless the user has turned decorations off. Purely
+  visual: they ignore the pointer and are hidden from screen readers. Coloured
+  from the theme's red, gold and green, and the shimmer is still for people
+  who prefer reduced motion.
+-->
+<div aria-hidden="true" class="tinsel top"></div>
+<div aria-hidden="true" class="tinsel bottom"></div>
 
 <style>
   .tinsel {

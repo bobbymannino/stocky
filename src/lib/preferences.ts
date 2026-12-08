@@ -76,13 +76,33 @@ export const THEME_LABELS: Record<LightTheme | DarkTheme, string> = {
   "christmas-dark": "Christmas Dark",
 };
 
+/** When the festive snowfall and tinsel are shown. */
+export const XMAS_DECORATIONS = ["december", "never"] as const;
+export type XmasDecorations = (typeof XMAS_DECORATIONS)[number];
+
+export const XMAS_DECORATION_LABELS: Record<XmasDecorations, string> = {
+  december: "During December",
+  never: "Never",
+};
+
+/** Whether to show the festive decorations now, in the viewer's own timezone. */
+export function showXmasDecorations(
+  setting: XmasDecorations,
+  now = new Date(),
+) {
+  return setting === "december" && now.getMonth() === 11;
+}
+
 export type ThemePreferences = {
   appearance: Appearance;
   lightTheme: LightTheme;
   darkTheme: DarkTheme;
 };
 
-export type Preferences = { currencyMode: CurrencyMode } & ThemePreferences;
+export type Preferences = {
+  currencyMode: CurrencyMode;
+  xmasDecorations: XmasDecorations;
+} & ThemePreferences;
 
 /** What a user gets until they choose otherwise. */
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -90,6 +110,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   appearance: "system",
   lightTheme: "latte",
   darkTheme: "mocha",
+  xmasDecorations: "december",
 };
 
 /** The `<html>` attributes that apply a user's theme (see `routes/layout.css`). */
