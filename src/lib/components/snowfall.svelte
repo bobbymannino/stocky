@@ -32,8 +32,8 @@
       const duration = random(10, 20);
       return {
         left: random(0, 100),
-        size: random(2, 5),
-        opacity: random(0.4, 0.9),
+        size: random(3, 9),
+        opacity: random(0.4, 0.8),
         duration,
         delay: -random(0, duration),
         drift: random(-40, 40),
