@@ -1,0 +1,14 @@
+name: Task
+description: A piece of work to be done, like a chore or refactor
+type: Task
+assignees:
+  - bobbymannino
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What needs doing?
+      description: Describe the work and why it's needed.
+      placeholder: We should...
+    validations:
+      required: true
