@@ -5,7 +5,7 @@ import { priceQuote, purchase } from "#lib/server/db/schema.js";
 import { fetchAndRecord } from "#lib/server/price-quotes.js";
 
 /** How often every held or wishlisted company's price is recorded. */
-export const PRICE_CHECK_INTERVAL = 60 * 60 * 1000;
+export const PRICE_CHECK_INTERVAL = 1000 * 60 * 20;
 
 /**
  * A ticker quoted more recently than this is skipped, as it already has a
